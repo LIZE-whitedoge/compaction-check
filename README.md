@@ -35,6 +35,37 @@ Then the same computation at **30 evenly-spaced non-compaction points** in the
 same session. Those form the placebo distribution. If compaction points look
 like placebo points, there is no effect to explain.
 
+## Why a placebo control (and not just before/after)
+
+The naive measurement is: mean length before compaction, mean length after,
+report the drop. On our worst session that gives −70%, which reads like a
+catastrophic finding.
+
+It isn't. Output length moves on its own:
+
+- the work changes phase (design → implementation is far less talkative)
+- tool-heavy stretches produce turns with no text at all
+- one long explanation followed by three short ones looks like a 60% drop
+
+None of that has anything to do with compaction. A before/after number cannot
+separate "compaction did this" from "this is what the session was already doing".
+
+A **placebo control** — a negative control: checkpoints where the intervention
+did *not* happen — fixes this. In the same session we place 30 evenly-spaced
+checkpoints that are not compaction events and run the identical computation:
+same window, same metric, same code path.
+
+- If placebo points drop as much as compaction points, the effect is not from
+  compaction, it is the session's baseline variability.
+- If placebo points stay flat while compaction points drop, compaction is doing
+  something.
+
+Concretely: **1% vs 21% median.** The number that matters is the gap (20
+percentage points), not the 21%.
+
+We shipped the first version of this without that control and it claimed a 70%
+collapse. The control is what turned a scary number into a defensible one.
+
 ## Result on our data
 
 DSH CLI transcripts, 259 session files, 25 sessions with compaction:
