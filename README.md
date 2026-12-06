@@ -96,14 +96,49 @@ walk it back. Recorded here so the next person does not redo it:
 
 | hypothesis | test | result |
 |---|---|---|
-| Collapse is caused by the summary keeping only nouns | qualitative read of 4 summaries | plausible, **not tested** |
+| Collapse is caused by the summary keeping only nouns | count the "tic" (see below) before vs. after the first compaction, 59 independent sessions | **rejected** — 628 tic-steps before, 525 after; and most sessions that show it never compacted at all |
 | Collapse happens when the tail has no long assistant text to anchor on | compare "last 5 non-empty replies" length, collapsed vs stable | **rejected** — 320 vs 304 chars, no difference |
 | Adding 3 verbatim replies to the summary fixes it | A/B, 16 rounds, real tools | **inconclusive** — the fake tool harness drove both arms into an unrelated "tool is broken" loop |
+| The tic is caused by a preceding tool failure leaking into the next turn | failure rate in the 10 steps before a tic-start vs. random steps | **rejected** — 100% vs 99%, mean 6.75 vs 6.90; baseline failure rate is 74–84%, so failure cannot explain the distribution |
 | Compaction points differ from arbitrary points | placebo control | **supported** — 21% vs 1% median |
 
 A single session accounts for 4 of the 6 largest drops. 21 events across 6
 independent sessions is not enough to separate "compaction does this" from "this
 one long coding session does this".
+
+## The tic, and the one thing that held
+
+Long sessions develop a tic. The reasoning block degrades into one- or two-character
+sentences — `做。/写。/做。` ("do. / write. / do.") — repeated for a dozen lines.
+
+It reads like a crash. Mostly it isn't:
+
+| | tic steps | normal steps |
+|---|---|---|
+| reasoning length | 1430 chars | 914 chars |
+| visible text length | 283 chars | 152 chars |
+| mean tool calls | 0.88 | 0.98 |
+
+Those turns say **more**, not less. And they are not stuck: tool arguments keep
+changing.
+
+What it does have is self-reinforcement:
+
+| transition | probability |
+|---|---|
+| tic at step N+1, given tic at step N | **40.3%** (n=770) |
+| tic at step N+1, given normal step N | **1.2%** (n=38,062) |
+
+**33×.** Once it starts, reading its own output keeps it going.
+
+But it is not self-sustaining — mean run 1.7 steps, longest 9. It climbs out.
+And it is not compaction: 628 tic-steps before the first compaction vs. 525 after.
+
+Which is why other people watch it spiral into a timeout and we never did: you need
+a second condition. Tic + **repeated tool arguments** closes the loop — think, do the
+same thing, get the same result, become more certain. In our 160 runs of 5+
+consecutive same-tool steps, arguments never repeated. We have no sample of the
+closed loop, so that last step is inference, not measurement.
 
 ## What we think might be happening
 
@@ -118,6 +153,11 @@ Untested, listed so it can be attacked:
 That last premise is testable on its own and is the interesting part. If style
 is example-maintained, then style loss should track the number of verbatim
 assistant examples left in context — not the compression ratio.
+
+**Update after the tic analysis:** this got weaker, not stronger. The tic shows up
+in sessions that never compacted, so whatever maintains it is not the compaction
+summary. The premise may still hold for *visible* style; it does not explain the
+reasoning-side tic.
 
 ## Usage
 
