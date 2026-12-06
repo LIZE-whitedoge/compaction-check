@@ -10,8 +10,15 @@ number proves nothing.
 
 ## The observation
 
-Long-running agents summarize their history when the context window fills. In
-our own sessions we noticed the agent getting terser afterwards: fewer
+Measured on **DeepSeek Harness** — the DSH desktop client, process name
+`DeepSeek Orb` — reading its session transcripts from `~/.dsh/sessions`.
+
+Long-running agents summarize their history when the context window fills. DSH
+does it at a 256K token budget, and the resulting summary has three sections:
+`Primary Request and Intent` / `Key Technical Concepts` / `Files and Code`.
+That is nouns only — **not a single verbatim assistant reply survives**.
+
+In our own sessions we noticed the agent getting terser afterwards: fewer
 explanations, more bare tool calls, occasionally single-sentence turns where it
 used to write a paragraph.
 
