@@ -82,7 +82,7 @@ DSH CLI transcripts, 259 session files, 25 sessions with compaction:
 | compaction points | 34 | −5% | **21%** | −11% | 38% | **59%** |
 | placebo points | 734 | −207% | 1% | −49% | 38% | 38% |
 
-**Median effect: +20 percentage points. Real, but not catastrophic.**
+**Point estimate: +20 percentage points — but the 95% CI is [−4.5, 28.0]. Not yet a result.**
 
 The mean is dragged negative by a handful of events where the agent got
 *longer* after compaction (−242%, −123%). Those are not noise to be discarded —
@@ -100,11 +100,16 @@ walk it back. Recorded here so the next person does not redo it:
 | Collapse happens when the tail has no long assistant text to anchor on | compare "last 5 non-empty replies" length, collapsed vs stable | **rejected** — 320 vs 304 chars, no difference |
 | Adding 3 verbatim replies to the summary fixes it | A/B, 16 rounds, real tools | **inconclusive** — the fake tool harness drove both arms into an unrelated "tool is broken" loop |
 | The tic is caused by a preceding tool failure leaking into the next turn | failure rate in the 10 steps before a tic-start vs. random steps | **rejected** — 100% vs 99%, mean 6.75 vs 6.90; baseline failure rate is 74–84%, so failure cannot explain the distribution |
-| Compaction points differ from arbitrary points | placebo control | **supported** — 21% vs 1% median |
+| Compaction points differ from arbitrary points | placebo control | **underpowered** — 20pp point estimate, bootstrap 95% CI **[−4.5, 28.0]**, one-sided p = 0.093. The interval crosses zero. |
 
-A single session accounts for 4 of the 6 largest drops. 21 events across 6
-independent sessions is not enough to separate "compaction does this" from "this
-one long coding session does this".
+What the placebo control bought us is not that the effect is real, but that a
+naive before/after number (−70% on the worst session) survives a much weaker
+claim: somewhere between "no effect" and "a large effect". Getting to ±7pp needs
+roughly 136 compaction events; we have 34.
+
+A single session accounts for 4 of the 6 largest drops. Several sessions moved the
+opposite way after compaction (−242%, −123%). Any complete account has to explain
+both directions.
 
 ## The tic, and the one thing that held
 
